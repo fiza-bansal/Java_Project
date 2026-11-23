@@ -1,0 +1,15 @@
+# Database credentials
+src/database.properties
+src/resources/database.properties
+database.properties
+
+# Compiled Java files
+bin/
+target/
+*.class
+
+# macOS files
+.DS_Store
+
+# IDE temporary files
+.metadata/
