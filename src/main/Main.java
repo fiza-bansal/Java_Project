@@ -1,3 +1,4 @@
+
 package main;
 
 import model.*;
@@ -129,7 +130,37 @@ public class Main {
             }
 
             else if (choice == 6) {
-                PROGRESS.history(user.getUserId()).forEach(System.out::println);
+
+                List<Submission> history =
+                        PROGRESS.history(user.getUserId());
+
+                if (history.isEmpty()) {
+                    System.out.println("No submissions found.");
+                }
+
+                else {
+
+                    System.out.println("\n========== SUBMISSION HISTORY ==========");
+
+                    for (Submission s : history) {
+
+                        Optional<Problem> problem =
+                                PROBLEMS.get(s.getProblemId());
+
+                        String title = problem.isPresent()
+                                ? problem.get().getTitle()
+                                : "Unknown problem";
+
+                        System.out.println("----------------------------------------");
+                        System.out.println("Submission ID: " + s.getSubmissionId());
+                        System.out.println("Problem: " + title);
+                        System.out.println("Language: " + s.getLanguage());
+                        System.out.println("Status: " + s.getStatus());
+                        System.out.println("Submitted at: " + s.getSubmittedAt());
+                    }
+
+                    System.out.println("----------------------------------------");
+                }
             }
 
             else if (choice == 7) {
@@ -183,6 +214,14 @@ public class Main {
 
         int id = IN.readInt("Problem ID: ");
 
+        // Check whether the problem exists.
+        Optional<Problem> problem = PROBLEMS.get(id);
+
+        if (problem.isEmpty()) {
+            System.out.println("Problem not found.");
+            return;
+        }
+
         System.out.println("Paste Java source code.");
         System.out.println("Type END on a new line to finish.");
 
@@ -206,5 +245,32 @@ public class Main {
         );
 
         System.out.println(result);
+
+        // Ask the user whether they consider the problem solved.
+        String answer = IN.readLine(
+            "Have you successfully solved this problem? (yes/no): "
+        );
+
+        if (answer.equalsIgnoreCase("yes")
+                || answer.equalsIgnoreCase("y")) {
+
+            boolean awarded = PROGRESS.markSolved(
+                user.getUserId(),
+                id
+            );
+
+            if (awarded) {
+                System.out.println("Problem marked as solved!");
+                System.out.println("XP awarded: " + problem.get().getXp());
+            }
+
+            else {
+                System.out.println("You have already received XP for this problem.");
+            }
+        }
+
+        else {
+            System.out.println("Submission saved. No XP awarded.");
+        }
     }
 }
